@@ -1,3 +1,8 @@
+---
+sdk: docker
+app_port: 7860
+---
+
 # HealthAI
 
 HealthAI is a full-stack health companion platform that combines routine tracking, specialist consultations, emergency care coordination, and AI-powered wellness guidance.

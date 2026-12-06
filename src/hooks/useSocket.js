@@ -7,7 +7,7 @@ export function useSocket(roomId) {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const s = io(import.meta.env.VITE_SOCKET_URL || '/api', {
+    const s = io(import.meta.env.VITE_SOCKET_URL || '/', {
       transports: ['websocket'],
       autoConnect: true,
     });

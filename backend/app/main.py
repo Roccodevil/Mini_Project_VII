@@ -1,6 +1,9 @@
+import os
 import socketio
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .database import init_db
@@ -15,7 +18,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -33,6 +36,35 @@ app.include_router(tracking.router, prefix=f"{settings.API_PREFIX}/tracking", ta
 app.include_router(admin.router, prefix=f"{settings.API_PREFIX}/admin", tags=["admin"])
 
 socket_app = socketio.ASGIApp(sio, app)
+
+
+# Serve built frontend static files (single-container HF Space)
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+
+app.mount("/assets", StaticFiles(directory=os.path.join(STATIC_DIR, "assets")), name="assets")
+
+
+@app.get("/favicon.svg")
+async def favicon() -> FileResponse:
+    return FileResponse(os.path.join(STATIC_DIR, "favicon.svg"))
+
+
+@app.get("/icons.svg")
+async def icons() -> FileResponse:
+    return FileResponse(os.path.join(STATIC_DIR, "icons.svg"))
+
+
+@app.get("/manifest.json")
+async def manifest() -> FileResponse:
+    return FileResponse(os.path.join(STATIC_DIR, "manifest.json"))
+
+
+@app.get("/")
+@app.get("/{path:path}")
+async def spa(path: str = "") -> FileResponse:
+    if path.startswith("api/") or path.startswith("socket.io"):
+        raise HTTPException(status_code=404)
+    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
 
 
 @app.get("/healthz")
