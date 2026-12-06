@@ -1,0 +1,215 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== BASE ===== */
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #020617;
+  color: #fff;
+  overscroll-behavior-y: none;
+  min-height: 100vh;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+@media (max-width: 767px) {
+  body,
+  #root {
+    overflow-x: hidden;
+  }
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.35);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(59, 130, 246, 0.6); }
+
+/* ===== COMPONENTS ===== */
+@layer components {
+
+  /* Glass morphism card */
+  .glass {
+    @apply bg-white/[0.045] backdrop-blur-2xl border border-white/[0.08] rounded-2xl;
+  }
+
+  .glass-hover {
+    @apply transition-all duration-300 hover:bg-white/[0.08] hover:border-white/[0.14];
+  }
+
+  .glass-strong {
+    @apply bg-white/[0.09] backdrop-blur-3xl border border-white/[0.12] rounded-2xl;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply bg-gradient-to-r from-primary-500 to-accent-500
+           hover:from-primary-600 hover:to-accent-600
+           text-white font-semibold py-3 px-6 rounded-xl
+           transition-all duration-300 shadow-lg hover:shadow-glow
+           active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed
+           flex items-center justify-center gap-2;
+  }
+
+  .btn-secondary {
+    @apply glass glass-hover py-3 px-6 rounded-xl font-semibold text-white
+           flex items-center justify-center gap-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply text-white/70 hover:text-white hover:bg-white/[0.06]
+           rounded-xl py-2 px-4 transition-all duration-200
+           flex items-center justify-center gap-2;
+  }
+
+  .btn-danger {
+    @apply bg-red-500/15 hover:bg-red-500/25 text-red-300
+           border border-red-500/25 rounded-xl py-3 px-6
+           transition-all duration-200
+           flex items-center justify-center gap-2;
+  }
+
+  /* Inputs */
+  .input-field {
+    @apply w-full bg-white/[0.05] border border-white/[0.1] rounded-xl px-4 py-3
+           text-white placeholder-gray-500
+           focus:outline-none focus:border-primary-500/70 focus:ring-2 focus:ring-primary-500/20
+           transition-all duration-200;
+  }
+
+  .select-field {
+    @apply input-field appearance-none bg-white/[0.05] cursor-pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+    color-scheme: dark;
+  }
+  .select-field option {
+    background: #0f172a;
+    color: #fff;
+  }
+
+  /* Cards */
+  .card {
+    @apply glass p-6 glass-hover;
+  }
+
+  .card-sm {
+    @apply glass p-4 glass-hover;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-400 via-accent-400 to-primary-500
+           bg-clip-text text-transparent;
+  }
+
+  .gradient-text-green {
+    @apply bg-gradient-to-r from-emerald-400 to-accent-400
+           bg-clip-text text-transparent;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold;
+  }
+
+  /* Divider */
+  .divider {
+    @apply flex items-center gap-4 my-6;
+  }
+  .divider::before,
+  .divider::after {
+    content: '';
+    @apply flex-1 h-px bg-white/10;
+  }
+
+  /* Tab button */
+  .tab-btn {
+    @apply flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium whitespace-nowrap transition-all duration-200 text-sm;
+  }
+  .tab-btn-active {
+    @apply bg-gradient-to-r from-primary-500 to-accent-500 shadow-glow text-white;
+  }
+  .tab-btn-inactive {
+    @apply bg-white/[0.05] hover:bg-white/[0.09] text-gray-300;
+  }
+
+  /* Progress bar */
+  .progress-track {
+    @apply h-2 bg-white/10 rounded-full overflow-hidden;
+  }
+  .progress-fill {
+    @apply h-full bg-gradient-to-r from-primary-500 to-accent-500 rounded-full transition-all duration-500;
+  }
+
+  /* Stat card */
+  .stat-card {
+    @apply glass p-5 flex flex-col gap-2 glass-hover;
+  }
+}
+
+/* ===== LEAFLET OVERRIDES ===== */
+.leaflet-container {
+  background: #0f172a !important;
+  font-family: 'Inter', sans-serif;
+}
+.leaflet-popup-content-wrapper {
+  background: #0f172a;
+  border: 1px solid rgba(59,130,246,0.3);
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 24px rgba(59,130,246,0.3);
+}
+.leaflet-popup-tip { background: #0f172a; }
+.leaflet-popup-close-button { color: #94a3b8 !important; }
+
+/* ===== RECHARTS OVERRIDES ===== */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: #0f172a !important;
+  border: 1px solid rgba(59,130,246,0.25) !important;
+  border-radius: 12px !important;
+}
+.recharts-cartesian-axis-tick text {
+  fill: #94a3b8 !important;
+  font-size: 11px;
+}
+
+/* ===== UTILITY ANIMATIONS ===== */
+.animate-enter {
+  animation: slideUp 0.35s ease forwards;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}

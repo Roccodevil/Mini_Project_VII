@@ -1,0 +1,16 @@
+{
+  "name": "HealthAI",
+  "short_name": "HealthAI",
+  "description": "AI-powered health companion for routines, expert access, and wellness tracking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "/vite.svg",
+      "sizes": "64x64",
+      "type": "image/svg+xml"
+    }
+  ]
+}

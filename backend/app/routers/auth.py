@@ -1,0 +1,181 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime, timezone
+
+from ..auth.google_oauth import verify_google_token
+from ..auth.jwt_handler import create_access_token, get_current_user, hash_password, verify_password
+from ..auth.otp import generate_otp, store_otp, verify_otp
+from ..config import settings
+from ..database import get_db
+from ..models.user import User, UserRole
+from ..schemas.auth import GoogleLoginRequest, LoginRequest, OtpSendRequest, OtpVerifyRequest, RegisterRequest, TokenResponse
+from ..services.notification_service import send_otp_email
+
+router = APIRouter()
+
+
+class ProfileUpdate(BaseModel):
+    name: str | None = None
+    phone: str | None = None
+    age: int | None = Field(default=None, ge=0, le=150)
+    weight: float | None = Field(default=None, ge=0)
+    height: float | None = Field(default=None, ge=0)
+    goal: str | None = None
+
+
+def serialize_user(user: User) -> dict:
+    return {
+        "id": user.id,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role.value,
+        "avatar": user.avatar,
+        "onboardingComplete": user.onboarding_complete,
+    }
+
+
+@router.post("/register", response_model=TokenResponse)
+async def register(payload: RegisterRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+    existing = await db.scalar(select(User).where(User.email == payload.email.lower()))
+    if existing:
+        raise HTTPException(status_code=400, detail="User already exists")
+
+    user = User(
+        email=payload.email.lower(),
+        name=payload.name,
+        role=payload.role,
+        hashed_password=hash_password(payload.password),
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+
+    token = create_access_token(user.id, user.role.value)
+    return TokenResponse(token=token, user=serialize_user(user), onboardingComplete=user.onboarding_complete)
+
+
+@router.post("/login", response_model=TokenResponse)
+async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+    user = await db.scalar(select(User).where(User.email == payload.email.lower()))
+    if not user or not verify_password(payload.password, user.hashed_password or ""):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    if payload.role and user.role != payload.role:
+        raise HTTPException(status_code=403, detail="Role mismatch")
+
+    token = create_access_token(user.id, user.role.value)
+    return TokenResponse(token=token, user=serialize_user(user), onboardingComplete=user.onboarding_complete)
+
+
+@router.post("/google", response_model=TokenResponse)
+async def google_login(payload: GoogleLoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+    info = verify_google_token(payload.token)
+    email = str(info.get("email") or "").lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="Google account email unavailable")
+
+    user = await db.scalar(select(User).where(User.email == email))
+    if not user:
+        user = User(
+            email=email,
+            name=info.get("name") or "HealthAI User",
+            role=payload.role,
+            google_id=info.get("sub"),
+            avatar=info.get("picture"),
+        )
+        db.add(user)
+        await db.commit()
+        await db.refresh(user)
+    elif payload.role and user.role != payload.role:
+        user.role = payload.role
+        await db.commit()
+
+    token = create_access_token(user.id, user.role.value)
+    return TokenResponse(token=token, user=serialize_user(user), onboardingComplete=user.onboarding_complete)
+
+
+@router.post("/otp/send")
+async def send_otp(payload: OtpSendRequest) -> dict:
+    otp = generate_otp(settings.OTP_LENGTH)
+    await store_otp(payload.email, otp)
+    try:
+        await send_otp_email(payload.email, otp)
+    except Exception:
+        pass
+    return {"message": "OTP sent", "email": payload.email}
+
+
+@router.post("/otp/verify", response_model=TokenResponse)
+async def verify_email_otp(payload: OtpVerifyRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+    valid = await verify_otp(payload.email, payload.otp)
+    if not valid:
+        raise HTTPException(status_code=401, detail="Invalid or expired OTP")
+
+    user = await db.scalar(select(User).where(User.email == payload.email.lower()))
+    if not user:
+        user = User(email=payload.email.lower(), name="New User", role=payload.role)
+        db.add(user)
+        await db.commit()
+        await db.refresh(user)
+
+    token = create_access_token(user.id, user.role.value)
+    return TokenResponse(token=token, user=serialize_user(user), onboardingComplete=user.onboarding_complete)
+
+
+@router.get("/me")
+async def get_me(current_user: User = Depends(get_current_user)) -> dict:
+    return {"user": serialize_user(current_user), "onboardingComplete": current_user.onboarding_complete}
+
+
+@router.put("/me", response_model=TokenResponse)
+async def update_profile(payload: ProfileUpdate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> TokenResponse:
+    for key, value in payload.dict(exclude_unset=True).items():
+        setattr(current_user, key, value)
+    db.add(current_user)
+    await db.commit()
+    await db.refresh(current_user)
+
+    return TokenResponse(token=create_access_token(current_user.id, current_user.role.value), user=serialize_user(current_user), onboardingComplete=current_user.onboarding_complete)
+
+
+@router.get("/export/json")
+async def export_data(current_user: User = Depends(get_current_user)):
+    user_data = serialize_user(current_user)
+    return JSONResponse(content=user_data)
+
+
+@router.patch("/profile")
+async def update_profile(
+    payload: ProfileUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    for field in ("name", "phone", "age", "weight", "height", "goal"):
+        value = getattr(payload, field)
+        if value is not None:
+            setattr(current_user, field, value)
+    await db.commit()
+    await db.refresh(current_user)
+    return {"user": serialize_user(current_user)}
+
+
+@router.get("/export")
+async def export_user_data(current_user: User = Depends(get_current_user)) -> JSONResponse:
+    data = {
+        "exportedAt": datetime.now(timezone.utc).isoformat(),
+        "profile": {
+            "id": current_user.id,
+            "email": current_user.email,
+            "name": current_user.name,
+            "role": current_user.role.value,
+            "phone": current_user.phone,
+            "age": current_user.age,
+            "weight": current_user.weight,
+            "height": current_user.height,
+            "goal": current_user.goal,
+        },
+    }
+    return JSONResponse(content=data, headers={"Content-Disposition": "attachment; filename=healthai-my-data.json"})
