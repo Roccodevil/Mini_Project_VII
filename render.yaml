@@ -1,0 +1,90 @@
+services:
+  # Backend API + Socket.IO
+  - type: web
+    name: healthai-backend
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    region: oregon
+    port: 8000
+    autoDeploy: true
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: healthai-redis
+          property: connectionString
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./healthai.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: PINECONE_INDEX
+        value: healthai-memory
+      - key: PINECONE_CLOUD
+        value: aws
+      - key: PINECONE_REGION
+        value: us-east-1
+      - key: EMBEDDING_DIM
+        value: "1024"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_MAPS_KEY
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM
+        value: noreply@healthai.app
+
+  # Frontend (Static Site)
+  - type: web
+    name: healthai-frontend
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    plan: free
+    region: oregon
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_URL
+        value: https://healthai-backend.onrender.com/api
+      - key: VITE_SOCKET_URL
+        value: https://healthai-backend.onrender.com
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+      - key: VITE_RAZORPAY_KEY_ID
+        sync: false
+
+  # Redis
+  - type: redis
+    name: healthai-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  # Optional: PostgreSQL for production (uncomment if needed)
+  # - name: healthai-db
+  #   databaseName: healthai
+  #   user: healthai
+  #   plan: free
