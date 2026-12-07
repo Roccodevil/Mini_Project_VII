@@ -110,7 +110,13 @@ async def seed_users():
                 session.add(DailyMemory(
                     user_id=achiever.id,
                     date=date.today(),
-                    goals=["Morning walk", "Drink 3L water", "Evening workout", "Meditation", "Sleep by 10:30 PM"],
+                    goals=[
+                        {"id": "g1", "title": "Morning walk", "category": "fitness"},
+                        {"id": "g2", "title": "Drink 3L water", "category": "hydration"},
+                        {"id": "g3", "title": "Evening workout", "category": "fitness"},
+                        {"id": "g4", "title": "Meditation", "category": "mental"},
+                        {"id": "g5", "title": "Sleep by 10:30 PM", "category": "recovery"},
+                    ],
                     progress={"g1": True, "g2": True, "g3": False, "g4": True, "g5": False},
                     health_tips=["Maintain protein intake", "Keep hydration consistent", "Avoid screens before bed"],
                     medicine_reminders=[{"name": "Vitamin D3", "dosage": "60,000 IU", "taken": True}],
