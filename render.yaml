@@ -62,7 +62,6 @@ services:
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     plan: free
-    region: oregon
     autoDeploy: true
     envVars:
       - key: VITE_API_URL
@@ -80,6 +79,7 @@ services:
     plan: free
     region: oregon
     maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
 
 databases:
   # Optional: PostgreSQL for production (uncomment if needed)
