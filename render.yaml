@@ -82,7 +82,7 @@ services:
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
 
-  databases:
+databases:
   # Optional: PostgreSQL for production (uncomment if needed)
   # - name: healthai-db
   #   databaseName: healthai
