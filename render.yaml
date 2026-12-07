@@ -18,6 +18,8 @@ services:
         value: sqlite+aiosqlite:///./healthai.db
       - key: JWT_SECRET
         generateValue: true
+      - key: FRONTEND_URL
+        value: https://healthai-frontend-pb8u.onrender.com
       - key: GROQ_API_KEY
         sync: false
       - key: PINECONE_API_KEY
@@ -64,9 +66,9 @@ services:
     autoDeploy: true
     envVars:
       - key: VITE_API_URL
-        value: https://healthai-backend.onrender.com/api
+        value: https://healthai-backend-peej.onrender.com/api
       - key: VITE_SOCKET_URL
-        value: https://healthai-backend.onrender.com
+        value: https://healthai-backend-peej.onrender.com
       - key: VITE_GOOGLE_CLIENT_ID
         sync: false
       - key: VITE_RAZORPAY_KEY_ID
@@ -80,7 +82,7 @@ services:
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
 
-databases:
+  databases:
   # Optional: PostgreSQL for production (uncomment if needed)
   # - name: healthai-db
   #   databaseName: healthai

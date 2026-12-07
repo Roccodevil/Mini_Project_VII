@@ -74,7 +74,9 @@ export default function Login() {
       navigate(role === 'expert' ? '/expert-dashboard' : '/');
     } catch (error) {
       console.error(error);
-      toast.error('Login failed. Please check your credentials.');
+      toast.error(error.response?.status === 401
+        ? 'Invalid email or password'
+        : 'Unable to reach the server. Please try again.');
     } finally {
       setLoading(false);
     }

@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "HealthAI"
     API_PREFIX: str = "/api"
     DEBUG: bool = True
-    FRONTEND_URL: str = "http://localhost:5173"
+    FRONTEND_URL: str = "https://healthai-frontend.onrender.com"
 
     DATABASE_URL: str = "sqlite+aiosqlite:///./healthai.db"
 
