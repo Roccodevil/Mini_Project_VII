@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     OTP_LENGTH: int = 6
 
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.1-70b-versatile"
-    GROQ_FAST_MODEL: str = "llama-3.1-8b-instant"
+    GROQ_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_FAST_MODEL: str = "qwen/qwen3.8-27b"
 
     PINECONE_API_KEY: str = ""
     PINECONE_INDEX: str = "healthai-memory"
