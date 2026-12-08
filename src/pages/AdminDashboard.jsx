@@ -109,6 +109,7 @@ export default function AdminDashboard() {
               {statRow('Paid Consults', stats?.paid_consultations ?? 0, 'green', Wallet)}
               {statRow('Revenue', `₹${stats?.total_revenue ?? 0}`, 'accent', Wallet)}
               {statRow('Online Experts', stats?.online_experts ?? 0, 'green', Activity)}
+              {statRow('API Calls', stats?.api_calls_today ?? 0, 'primary', Activity)}
             </div>
           )}
 
@@ -129,9 +130,9 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-white/[0.04]">
                   {loading ? (
-                    <tr><td colSpan={7} className="p-8 text-center text-gray-500">Loading users…</td></tr>
+                    <tr><td colSpan={8} className="p-8 text-center text-gray-500">Loading users…</td></tr>
                   ) : users.length === 0 ? (
-                    <tr><td colSpan={7} className="p-8 text-center text-gray-500">No users found.</td></tr>
+                    <tr><td colSpan={8} className="p-8 text-center text-gray-500">No users found.</td></tr>
                   ) : (
                     users.map((u) => (
                       <tr key={u.id} className="text-sm">
@@ -156,6 +157,20 @@ export default function AdminDashboard() {
                           }`}>{u.is_active ? 'Active' : 'Inactive'}</span>
                         </td>
                         <td className="pb-3 pl-4 text-gray-400">{u.created_at ? u.created_at.slice(0, 10) : '—'}</td>
+                        <td className="pb-3 pl-4">
+                          <button
+                            onClick={() => {
+                              if (window.confirm(`Delete user ${u.name} (#${u.id})?`)) {
+                                api.delete(`/auth/admin/users/${u.id}`)
+                                  .then(() => { toast.success('User deleted'); window.location.reload(); })
+                                  .catch((err) => toast.error(err.response?.data?.detail || 'Delete failed'));
+                              }
+                            }}
+                            className="text-xs text-red-400 hover:text-red-300 underline"
+                          >
+                            Delete
+                          </button>
+                        </td>
                       </tr>
                     ))
                   )}
@@ -227,9 +242,9 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-white/[0.04]">
                   {loading ? (
-                    <tr><td colSpan={7} className="p-8 text-center text-gray-500">Loading experts…</td></tr>
+                    <tr><td colSpan={8} className="p-8 text-center text-gray-500">Loading experts…</td></tr>
                   ) : experts.length === 0 ? (
-                    <tr><td colSpan={7} className="p-8 text-center text-gray-500">No experts found.</td></tr>
+                    <tr><td colSpan={8} className="p-8 text-center text-gray-500">No experts found.</td></tr>
                   ) : (
                     experts.map((e) => (
                       <tr key={e.id} className="text-sm">
@@ -249,6 +264,20 @@ export default function AdminDashboard() {
                           <span className={`px-2 py-0.5 rounded text-xs ${
                             e.online ? 'bg-green-500/15 text-green-300 border border-green-500/20' : 'bg-gray-500/15 text-gray-300 border border-gray-500/20'
                           }`}>{e.online ? 'Online' : 'Offline'}</span>
+                        </td>
+                        <td className="pb-3 pl-4">
+                          <button
+                            onClick={() => {
+                              if (window.confirm(`Delete expert #${e.id}?`)) {
+                                api.delete(`/auth/admin/experts/${e.id}`)
+                                  .then(() => { toast.success('Expert deleted'); window.location.reload(); })
+                                  .catch((err) => toast.error(err.response?.data?.detail || 'Delete failed'));
+                              }
+                            }}
+                            className="text-xs text-red-400 hover:text-red-300 underline"
+                          >
+                            Delete
+                          </button>
                         </td>
                       </tr>
                     ))

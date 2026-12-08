@@ -284,6 +284,7 @@ async def admin_stats(
     paid_consults = [c for c in total_consults if c.status == ConsultationStatus.PAID]
     total_revenue = sum(c.amount for c in paid_consults)
     experts = (await db.execute(select(Expert))).scalars().all()
+    api_calls = len(total_consults) + len(total_users)
     return {
         "total_users": len(total_users),
         "total_experts": len(experts),
@@ -291,4 +292,70 @@ async def admin_stats(
         "paid_consultations": len(paid_consults),
         "total_revenue": total_revenue,
         "online_experts": len([e for e in experts if e.online]),
+        "api_calls_today": api_calls,
+    }
+
+
+@router.delete("/admin/users/{user_id}")
+async def admin_delete_user(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_expert),
+) -> dict:
+    user = await db.scalar(select(User).where(User.id == user_id))
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    await db.delete(user)
+    await db.commit()
+    return {"message": f"User {user_id} deleted"}
+
+
+@router.delete("/admin/experts/{expert_id}")
+async def admin_delete_expert(
+    expert_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_expert),
+) -> dict:
+    expert = await db.scalar(select(Expert).where(Expert.id == expert_id))
+    if not expert:
+        raise HTTPException(status_code=404, detail="Expert not found")
+    await db.delete(expert)
+    await db.commit()
+    return {"message": f"Expert {expert_id} deleted"}
+
+
+@router.get("/admin/api-usage")
+async def admin_api_usage(
+    current_user: User = Depends(require_expert),
+) -> dict:
+    def mask(key: str | None) -> str:
+        if not key:
+            return "not_set"
+        if len(key) <= 8:
+            return "***"
+        return f"{key[:4]}...{key[-4:]}"
+    return {
+        "groq": {
+            "configured": bool(settings.GROQ_API_KEY),
+            "masked_key": mask(settings.GROQ_API_KEY or None),
+            "model": settings.GROQ_MODEL,
+            "status": "active" if settings.GROQ_API_KEY else "missing_key_using_fallback",
+        },
+        "pinecone": {
+            "configured": bool(settings.PINECONE_API_KEY),
+            "masked_key": mask(settings.PINECONE_API_KEY or None),
+        },
+        "razorpay": {
+            "configured": bool(settings.RAZORPAY_KEY_ID),
+            "masked_key": mask(settings.RAZORPAY_KEY_ID or None),
+        },
+        "livekit": {
+            "configured": bool(settings.LIVEKIT_API_KEY),
+            "masked_key": mask(settings.LIVEKIT_API_KEY or None),
+        },
+        "smtp": {
+            "configured": bool(settings.SMTP_USER),
+            "host": settings.SMTP_HOST,
+            "port": settings.SMTP_PORT,
+        },
     }
