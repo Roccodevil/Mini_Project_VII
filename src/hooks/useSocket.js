@@ -51,14 +51,3 @@ export function useSocket(roomId) {
 
   return { socket, isConnected, error };
 }
-
-    return () => {
-      if (roomId) s.emit('leave_room', roomId);
-      s.disconnect();
-      setSocket(null);
-      setIsConnected(false);
-    };
-  }, [roomId]);
-
-  return { socket, isConnected };
-}
