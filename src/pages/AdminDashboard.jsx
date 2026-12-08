@@ -23,13 +23,13 @@ const statRow = (label, value, color, Icon) => (
 
 export default function AdminDashboard() {
   const { user } = useAuthStore();
-  const [stats, setStats] = useState<any>(null);
-  const [users, setUsers] = useState<any[]>([]);
-  const [consults, setConsults] = useState<any[]>([]);
-  const [experts, setExperts] = useState<any[]>([]);
+  const [stats, setStats] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [consults, setConsults] = useState([]);
+  const [experts, setExperts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview'|'users'|'consults'|'experts'>('overview');
+  const [error, setError] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
     const load = async () => {
