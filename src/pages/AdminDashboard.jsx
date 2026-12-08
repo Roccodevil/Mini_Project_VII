@@ -9,7 +9,7 @@ import Button from '../components/common/Button';
 import { useAuthStore } from '../store/authStore';
 import api from '../api/axios';
 
-const statRow = (label: string, value: number | string, color: string, Icon: any) => (
+const statRow = (label, value, color, Icon) => (
   <div className="glass-strong p-4 rounded-xl">
     <div className="flex items-center justify-between mb-2">
       <p className="text-xs font-medium text-gray-400">{label}</p>
@@ -44,7 +44,7 @@ export default function AdminDashboard() {
         setUsers(u.data);
         setConsults(c.data);
         setExperts(e.data);
-      } catch (err: any) {
+      } catch (err) {
         setError(err.response?.data?.detail || 'Failed to load admin data');
       } finally {
         setLoading(false);
@@ -133,7 +133,7 @@ export default function AdminDashboard() {
                   ) : users.length === 0 ? (
                     <tr><td colSpan={7} className="p-8 text-center text-gray-500">No users found.</td></tr>
                   ) : (
-                    users.map((u: any) => (
+                    users.map((u) => (
                       <tr key={u.id} className="text-sm">
                         <td className="pb-3 pl-4 text-gray-400">#{u.id}</td>
                         <td className="pb-3 pl-4 text-white">{u.name}</td>
@@ -185,7 +185,7 @@ export default function AdminDashboard() {
                   ) : consults.length === 0 ? (
                     <tr><td colSpan={7} className="p-8 text-center text-gray-500">No consultations found.</td></tr>
                   ) : (
-                    consults.map((c: any) => (
+                    consults.map((c) => (
                       <tr key={c.id} className="text-sm">
                         <td className="pb-3 pl-4 text-gray-400">#{c.id}</td>
                         <td className="pb-3 pl-4 text-white">User #{c.user_id}</td>
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
                   ) : experts.length === 0 ? (
                     <tr><td colSpan={7} className="p-8 text-center text-gray-500">No experts found.</td></tr>
                   ) : (
-                    experts.map((e: any) => (
+                    experts.map((e) => (
                       <tr key={e.id} className="text-sm">
                         <td className="pb-3 pl-4 text-gray-400">#{e.id}</td>
                         <td className="pb-3 pl-4 text-white">User #{e.user_id}</td>
