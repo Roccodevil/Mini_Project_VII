@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/common/Navbar';
 import Button from '../components/common/Button';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { MOCK_CONSULTATIONS } from '../utils/mockData';
 import { formatRelative, formatDuration, formatCurrency } from '../utils/formatters';
@@ -23,6 +24,7 @@ const MOCK_EARNINGS = {
 
 export default function ExpertDashboard() {
   const { user, updateUser } = useAuthStore();
+  const navigate = useNavigate();
   const [travelMode, setTravelMode] = useState(false);
   const [activeTab,  setActiveTab]  = useState('appointments');
   const [profileForm, setProfileForm] = useState({ name: user?.name || '', specialty: 'General Physician', bio: '', experienceYears: 12, fee: 500, phone: '', languages: 'English, Hindi', lat: '19.076', lng: '72.877' });
@@ -323,7 +325,7 @@ export default function ExpertDashboard() {
                       <span className="badge bg-primary-500/10 text-primary-300 border border-primary-500/20">
                         {apt.mode === 'video' ? '📹 Video' : apt.mode === 'voice' ? '📞 Voice' : '💬 Chat'}
                       </span>
-                      <Button size="xs" icon={Video} onClick={() => window.location.href = `/consult/${apt.id}/chat`}>
+                      <Button size="xs" icon={Video} onClick={() => navigate(`/consult/${apt.id}/chat`)}>
                         Chat
                       </Button>
                     </div>
