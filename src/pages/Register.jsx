@@ -35,7 +35,8 @@ export default function Register() {
       navigate('/onboarding');
     } catch (error) {
       console.error(error);
-      toast.error('Failed to create account. Please try again.');
+      const detail = error.response?.data?.detail || error.response?.statusText || 'Unknown error';
+      toast.error(`Failed to create account: ${detail}`);
     } finally {
       setLoading(false);
     }

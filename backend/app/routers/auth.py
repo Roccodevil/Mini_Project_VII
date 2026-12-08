@@ -179,3 +179,24 @@ async def export_user_data(current_user: User = Depends(get_current_user)) -> JS
         },
     }
     return JSONResponse(content=data, headers={"Content-Disposition": "attachment; filename=healthai-my-data.json"})
+
+
+@router.get("/api-keys")
+async def get_api_keys(current_user: User = Depends(get_current_user)) -> dict:
+    """Return masked API key status for the current user's configuration."""
+    def mask(key: str | None) -> str:
+        if not key:
+            return "not_set"
+        if len(key) <= 8:
+            return "***"
+        return f"{key[:4]}...{key[-4:]}"
+    return {
+        "groq_api_key": mask(settings.GROQ_API_KEY or None),
+        "pinecone_api_key": mask(settings.PINECONE_API_KEY or None),
+        "razorpay_key_id": mask(settings.RAZORPAY_KEY_ID or None),
+        "livekit_api_key": mask(settings.LIVEKIT_API_KEY or None),
+        "google_maps_key": mask(settings.GOOGLE_MAPS_KEY or None),
+        "smtp_user": mask(settings.SMTP_USER or None),
+        "jwt_secret": mask(settings.JWT_SECRET or None),
+        "google_client_id": mask(settings.GOOGLE_CLIENT_ID or None),
+    }

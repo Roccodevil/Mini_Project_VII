@@ -11,6 +11,7 @@ import EmergencyPage    from './pages/EmergencyPage';
 import ProfilePage      from './pages/ProfilePage';
 import ExpertDashboard  from './pages/ExpertDashboard';
 import ChatConsultation from './pages/ChatConsultation';
+import ApiKeyDashboard  from './pages/ApiKeyDashboard';
 
 function ProtectedRoute() {
   const { isAuthenticated } = useAuthStore();
@@ -39,6 +40,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/profile"    element={<ProfilePage />} />
+          <Route path="/api-keys"   element={<ApiKeyDashboard />} />
           <Route path="/consult/:consultationId/chat" element={<ChatConsultation />} />
 
           {/* Achiever routes */}
