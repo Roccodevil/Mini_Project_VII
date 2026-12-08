@@ -1,10 +1,24 @@
 import { create } from 'zustand';
-import { MOCK_DAILY_MEMORY, MOCK_PERMANENT_MEMORY } from '../utils/mockData';
+
+const today = new Date().toISOString().split('T')[0];
 
 export const useMemoryStore = create((set) => ({
-  dailyMemory:     MOCK_DAILY_MEMORY,
-  permanentMemory: MOCK_PERMANENT_MEMORY,
-  loadingMemory:   false,
+  dailyMemory: {
+    date: today,
+    goals: [],
+    progress: {},
+    healthTips: [],
+    medicineReminders: [],
+    dietSuggestions: [],
+  },
+  permanentMemory: {
+    weeklyGoals: [],
+    weeklyProgress: [],
+    streak: 0,
+    milestones: [],
+    bodyStats: { startWeight: 0, currentWeight: 0, targetWeight: 0, bmi: 0, bodyFat: 0 },
+  },
+  loadingMemory: false,
 
   setDailyMemory:     (data) => set((state) => ({
     dailyMemory: typeof data === 'function' ? data(state.dailyMemory) : data,

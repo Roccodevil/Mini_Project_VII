@@ -54,7 +54,7 @@ export default function Dashboard() {
         setDailyMemory((memory) => ({
           ...memory,
           date: data[0].date,
-          goals: memory.goals,
+          goals: data[0].goals || [],
           progress: isNewDay ? {} : (data[0].progress || {}),
           healthTips: data[0].healthTips || memory.healthTips,
           dietSuggestions: data[0].dietSuggestions || memory.dietSuggestions,
