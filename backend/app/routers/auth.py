@@ -6,11 +6,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timezone
 
 from ..auth.google_oauth import verify_google_token
-from ..auth.jwt_handler import create_access_token, get_current_user, hash_password, verify_password
+from ..auth.jwt_handler import create_access_token, get_current_user, hash_password, verify_password, require_role
 from ..auth.otp import generate_otp, store_otp, verify_otp
 from ..config import settings
 from ..database import get_db
 from ..models.user import User, UserRole
+from ..models.consultation import Consultation, ConsultationStatus
+from ..models.expert import Expert
+from ..models.memory import DailyMemory, PermanentMemory
 from ..schemas.auth import GoogleLoginRequest, LoginRequest, OtpSendRequest, OtpVerifyRequest, RegisterRequest, TokenResponse
 from ..services.notification_service import send_otp_email
 
@@ -199,4 +202,93 @@ async def get_api_keys(current_user: User = Depends(get_current_user)) -> dict:
         "smtp_user": mask(settings.SMTP_USER or None),
         "jwt_secret": mask(settings.JWT_SECRET or None),
         "google_client_id": mask(settings.GOOGLE_CLIENT_ID or None),
+    }
+
+
+# ── Admin endpoints (expert role required) ──
+require_expert = require_role(UserRole.EXPERT)
+
+
+@router.get("/admin/users")
+async def admin_list_users(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_expert),
+) -> list[dict]:
+    result = await db.execute(select(User).order_by(User.id.desc()))
+    users = result.scalars().all()
+    return [
+        {
+            "id": u.id,
+            "email": u.email,
+            "name": u.name,
+            "role": u.role.value,
+            "is_active": u.is_active,
+            "onboarding_complete": u.onboarding_complete,
+            "created_at": u.created_at.isoformat() if u.created_at else None,
+        }
+        for u in users
+    ]
+
+
+@router.get("/admin/consultations")
+async def admin_list_consultations(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_expert),
+) -> list[dict]:
+    result = await db.execute(select(Consultation).order_by(Consultation.id.desc()))
+    consults = result.scalars().all()
+    return [
+        {
+            "id": c.id,
+            "user_id": c.user_id,
+            "expert_id": c.expert_id,
+            "mode": c.mode.value,
+            "status": c.status.value,
+            "amount": c.amount,
+            "duration_minutes": c.duration_minutes,
+            "created_at": c.created_at.isoformat() if c.created_at else None,
+        }
+        for c in consults
+    ]
+
+
+@router.get("/admin/experts")
+async def admin_list_experts(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_expert),
+) -> list[dict]:
+    result = await db.execute(select(Expert).order_by(Expert.id.desc()))
+    experts = result.scalars().all()
+    return [
+        {
+            "id": e.id,
+            "user_id": e.user_id,
+            "specialty": e.specialty,
+            "fee": e.fee,
+            "rating": e.rating,
+            "verified": e.verified,
+            "online": e.online,
+            "travel_mode": e.travel_mode,
+        }
+        for e in experts
+    ]
+
+
+@router.get("/admin/stats")
+async def admin_stats(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_expert),
+) -> dict:
+    total_users = (await db.execute(select(User))).scalars().all()
+    total_consults = (await db.execute(select(Consultation))).scalars().all()
+    paid_consults = [c for c in total_consults if c.status == ConsultationStatus.PAID]
+    total_revenue = sum(c.amount for c in paid_consults)
+    experts = (await db.execute(select(Expert))).scalars().all()
+    return {
+        "total_users": len(total_users),
+        "total_experts": len(experts),
+        "total_consultations": len(total_consults),
+        "paid_consultations": len(paid_consults),
+        "total_revenue": total_revenue,
+        "online_experts": len([e for e in experts if e.online]),
     }

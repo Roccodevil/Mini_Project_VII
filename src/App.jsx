@@ -12,6 +12,7 @@ import ProfilePage      from './pages/ProfilePage';
 import ExpertDashboard  from './pages/ExpertDashboard';
 import ChatConsultation from './pages/ChatConsultation';
 import ApiKeyDashboard  from './pages/ApiKeyDashboard';
+import AdminDashboard   from './pages/AdminDashboard';
 
 function ProtectedRoute() {
   const { isAuthenticated } = useAuthStore();
@@ -57,6 +58,7 @@ export default function App() {
           {/* Expert routes */}
           <Route element={<ExpertRoute />}>
             <Route path="/expert-dashboard" element={<ExpertDashboard />} />
+            <Route path="/admin" element={<AdminDashboard />} />
           </Route>
         </Route>
 
