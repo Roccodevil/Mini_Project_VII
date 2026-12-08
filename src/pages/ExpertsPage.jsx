@@ -2,15 +2,15 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
-  Search, Star, MapPin, Clock, Video,
-  Phone, ChevronRight, Award, Languages, GraduationCap, Tag, MessageSquare
+  Search, Star, MapPin, Clock,
+  ChevronRight, Award, Languages, GraduationCap, Tag, MessageSquare
 } from 'lucide-react';
 import Navbar from '../components/common/Navbar';
 import Modal from '../components/common/Modal';
 import Button from '../components/common/Button';
-import PaymentModal from '../components/consultation/PaymentModal';
 import { formatCurrency } from '../utils/formatters';
 import api from '../api/axios';
+import toast from 'react-hot-toast';
 
 const SPECIALTIES = [
   'All', 'General Physician', 'Cardiologist', 'Dermatologist',
@@ -35,7 +35,7 @@ function StarRating({ rating }) {
   );
 }
 
-function ExpertProfileModal({ expert, onClose, onBook }) {
+function ExpertProfileModal({ expert, onClose, onStartChat }) {
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -70,10 +70,10 @@ function ExpertProfileModal({ expert, onClose, onBook }) {
             <GraduationCap size={14} /> Certifications
           </h4>
           <div className="space-y-1">
-            {expert.education.map((e, i) => (
+            {expert.education.map((cert, i) => (
               <p key={i} className="text-sm text-gray-400 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-400 flex-shrink-0" />
-                {e}
+                {cert}
               </p>
             ))}
           </div>
@@ -116,12 +116,14 @@ function ExpertProfileModal({ expert, onClose, onBook }) {
             <p className="text-2xl font-bold text-primary-400">{formatCurrency(expert.fee)}</p>
             <p className="text-xs text-gray-500">per session</p>
           </div>
-          <div className="space-y-2">
-            <Button onClick={() => onBook('video')} className="w-full" size="sm" icon={Video}>Book Video Call</Button>
-            <Button onClick={() => onBook('voice')} variant="secondary" className="w-full" size="sm" icon={Phone}>Book Voice Call</Button>
-            <Button onClick={() => onBook('chat')} variant="secondary" className="w-full" size="sm" icon={MessageSquare}>Book Chat</Button>
-          </div>
         </div>
+        <Button
+          onClick={() => onStartChat(expert.id)}
+          className="w-full bg-gradient-to-br from-primary-500 to-accent-600 shadow-glow"
+        >
+          <MessageSquare size={16} className="mr-2" />
+          Start Chat
+        </Button>
       </div>
 
       <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -136,8 +138,7 @@ export default function ExpertsPage() {
   const [search,       setSearch]       = useState('');
   const [specialty,    setSpecialty]    = useState('All');
   const [selectedExp,  setSelectedExp]  = useState(null);
-  const [paymentExp,   setPaymentExp]   = useState(null);
-  const [paymentType,  setPaymentType]  = useState('video');
+  const [pendingChat,  setPendingChat]  = useState(null);
 
   const [experts, setExperts] = useState([]);
   useEffect(() => {
@@ -162,10 +163,33 @@ export default function ExpertsPage() {
     return matchSearch && matchSpec;
   });
 
-  const handleBook = (type) => {
-    setPaymentType(type);
-    setSelectedExp(null);
-    setPaymentExp(selectedExp);
+  const startChat = async (expertId) => {
+    setPendingChat(expertId);
+    try {
+      // Try to find existing active consultation
+      const [{ data: consults }] = await Promise.all([
+        api.get('/consultations/'),
+        api.get('/experts/'),
+      ]);
+      const existing = consults.find((c) =>
+        String(c.expertId) === String(expertId) &&
+        ['paid', 'active'].includes(c.status)
+      );
+      if (existing) {
+        setPendingChat(null);
+        navigate(`/consult/${existing.id}/chat`);
+        return;
+      }
+      // Create a demo consultation directly
+      const { data } = await api.post('/consultations/create', null, {
+        params: { expert_id: expertId, mode: 'chat', duration_minutes: 30 },
+      });
+      setPendingChat(null);
+      navigate(`/consult/${data.consultationId}/chat`);
+    } catch (error) {
+      setPendingChat(null);
+      toast.error('Could not start chat. Please try again.');
+    }
   };
 
   return (
@@ -263,35 +287,14 @@ export default function ExpertsPage() {
                     <p className="text-xs text-gray-500">Consultation fee</p>
                     <p className="font-bold text-primary-400">{formatCurrency(expert.fee)}</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {expert.travelMode && (
-                      <span className="text-xs text-green-400">✈️ Traveling</span>
-                    )}
-                    <div className="flex gap-1.5">
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setPaymentExp(expert); setPaymentType('video'); }}
-                        className="p-2 glass rounded-lg hover:bg-primary-500/20 transition-all"
-                        title="Book video call"
-                      >
-                        <Video size={14} className="text-primary-400" />
-                      </button>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setPaymentExp(expert); setPaymentType('voice'); }}
-                        className="p-2 glass rounded-lg hover:bg-accent-500/20 transition-all"
-                        title="Book voice call"
-                      >
-                        <Phone size={14} className="text-accent-400" />
-                      </button>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setPaymentExp(expert); setPaymentType('chat'); }}
-                        className="p-2 glass rounded-lg hover:bg-green-500/20 transition-all"
-                        title="Book chat"
-                      >
-                        <MessageSquare size={14} className="text-green-400" />
-                      </button>
-                    </div>
-                    <ChevronRight size={16} className="text-gray-600 group-hover:text-gray-300 transition-colors" />
-                  </div>
+                  <Button
+                    size="sm"
+                    onClick={(e) => { e.stopPropagation(); startChat(expert.id); }}
+                    className="bg-primary-500/10 text-primary-300 border border-primary-500/20 hover:bg-primary-500/20 hover:text-primary-400"
+                  >
+                    <MessageSquare size={14} className="mr-1" /> Chat
+                  </Button>
+                  <ChevronRight size={16} className="text-gray-600 group-hover:text-gray-300 transition-colors" />
                 </div>
               </motion.div>
             ))}
@@ -318,20 +321,10 @@ export default function ExpertsPage() {
           <ExpertProfileModal
             expert={selectedExp}
             onClose={() => setSelectedExp(null)}
-            onBook={handleBook}
+            onStartChat={startChat}
           />
         )}
       </Modal>
-
-      {/* Payment modal */}
-      {paymentExp && (
-        <PaymentModal
-          isOpen={!!paymentExp}
-          expert={paymentExp}
-          type={paymentType}
-          onClose={() => setPaymentExp(null)}
-        />
-      )}
     </div>
   );
 }

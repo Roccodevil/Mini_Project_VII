@@ -16,6 +16,7 @@ export default function PaymentModal({ isOpen, expert, type, onClose }) {
   const [step, setStep] = useState('slots'); // 'slots' | 'summary' | 'method' | 'processing' | 'success'
   const [method, setMethod] = useState('upi');
   const [upiId, setUpiId] = useState('');
+  const [demoMode, setDemoMode] = useState(false);
   const [consultationId, setConsultationId] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [slots, setSlots] = useState([]);
@@ -75,6 +76,22 @@ export default function PaymentModal({ isOpen, expert, type, onClose }) {
     }
     setStep('processing');
     try {
+      // Demo mode: skip Razorpay, simulate instant payment
+      if (demoMode) {
+        // Simulate payment processing
+        await new Promise((r) => setTimeout(r, 1200));
+
+        // Create consultation directly (bypasses Razorpay and slot booking)
+        const { data: orderData } = await api.post('/consultations/create', null, {
+          params: { expert_id: expert.id, mode: type, duration_minutes: 30 },
+        });
+
+        setConsultationId(orderData.consultationId);
+        setStep('success');
+        toast.success('Demo consultation booked! 🎉');
+        return;
+      }
+
       // Book the slot first (creates PENDING consultation)
       const { data: slotData } = await api.post('/availability/slots/book', null, {
         params: { slot_id: selectedSlot.id, mode: type, duration_minutes: 30 },
@@ -323,6 +340,19 @@ export default function PaymentModal({ isOpen, expert, type, onClose }) {
             <Button onClick={handlePay} className="flex-1">
               Pay {formatCurrency(total, currency)}
             </Button>
+          </div>
+
+          {/* Demo mode toggle */}
+          <div className="flex items-center gap-2 p-3 glass rounded-xl border border-yellow-500/20 bg-yellow-500/5">
+            <input
+              type="checkbox"
+              checked={demoMode}
+              onChange={(e) => setDemoMode(e.target.checked)}
+              className="rounded text-primary-400 focus:ring-primary-500"
+            />
+            <label className="text-sm text-gray-300 cursor-pointer">
+              Demo Mode (skip Razorpay, instant booking)
+            </label>
           </div>
         </div>
       )}

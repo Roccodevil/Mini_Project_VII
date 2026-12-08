@@ -122,7 +122,7 @@ export default function ChatConsultation() {
     };
   }, [socket, user?.id]);
 
-  const canSend = useMemo(() => input.trim().length > 0 && isConnected, [input, isConnected]);
+  const canSend = useMemo(() => input.trim().length > 0 && !loading && !ending && consultation?.status !== 'completed', [input, loading, ending, consultation]);
 
   const sendMessage = async () => {
     if (!canSend) return;
@@ -136,13 +136,15 @@ export default function ChatConsultation() {
 
     try {
       const { data } = await api.post(`/consultations/${consultationId}/messages`, { content: text });
-      socket?.emit('chat_message', {
-        room: consultationId,
-        sender: 'me',
-        senderId: user?.id,
-        id: data.id,
-        text,
-      });
+      if (socket && isConnected) {
+        socket?.emit('chat_message', {
+          room: consultationId,
+          sender: 'me',
+          senderId: user?.id,
+          id: data.id,
+          text,
+        });
+      }
       // Update the optimistic message id
       setMessages((prev) => prev.map((m) => m.id === optimistic.id ? { ...m, id: data.id } : m));
     } catch {
@@ -376,7 +378,7 @@ export default function ChatConsultation() {
                 onChange={(e) => handleInputChange(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={isConnected ? 'Type a message… (Enter to send)' : 'Connecting to room…'}
-                disabled={!isConnected || loading || ending || consultation?.status === 'completed'}
+                disabled={loading || ending || consultation?.status === 'completed'}
                 rows={1}
                 className="w-full input-field resize-none py-3 pr-4 leading-relaxed max-h-32 overflow-y-auto"
                 style={{ minHeight: '48px' }}
