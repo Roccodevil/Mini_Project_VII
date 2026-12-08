@@ -39,7 +39,16 @@ async def generate_routine_endpoint(
         context={"basic": payload.basic.model_dump(), "answers": payload.answers},
     )
     routine = result.get("routine", [])
-    output = [RoutineItemOut(**item) for item in routine]
+    # Normalize field names: Groq returns title/description, schema expects activity/details
+    normalized = []
+    for item in routine:
+        normalized.append({
+            "time": item.get("time", ""),
+            "activity": item.get("activity") or item.get("title", ""),
+            "details": item.get("details") or item.get("description", ""),
+            "category": item.get("category", "general"),
+        })
+    output = [RoutineItemOut(**item) for item in normalized]
     return GenerateRoutineResponse(routine=output)
 
 
