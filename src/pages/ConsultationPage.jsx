@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Video, Mic, MicOff, VideoOff, PhoneOff,
@@ -172,7 +172,7 @@ export default function ConsultationPage() {
             ) : upcoming.length === 0 ? (
               <div className="glass p-6 rounded-2xl text-center text-gray-500 text-sm">
                 No active consultations. <br />
-                <a href="/experts" className="text-primary-400 hover:underline mt-1 inline-block">Find an expert →</a>
+                <Link to="/experts" className="text-primary-400 hover:underline mt-1 inline-block">Find an expert →</Link>
               </div>
             ) : (
               <div className="space-y-3">

@@ -118,9 +118,19 @@ async def seed_users():
                         {"id": "g5", "title": "Sleep by 10:30 PM", "category": "recovery"},
                     ],
                     progress={"g1": True, "g2": True, "g3": False, "g4": True, "g5": False},
-                    health_tips=["Maintain protein intake", "Keep hydration consistent", "Avoid screens before bed"],
+                    health_tips=[
+                        "Maintain protein intake — aim for 1.2g per kg of body weight daily",
+                        "Keep hydration consistent — drink 3L water spread through the day",
+                        "Avoid screens before bed — blue light disrupts melatonin production",
+                        "Include 20-30g protein at breakfast to stabilize morning energy",
+                        "Take a 10-minute post-meal walk to support glucose regulation",
+                    ],
                     medicine_reminders=[{"name": "Vitamin D3", "dosage": "60,000 IU", "taken": True}],
-                    diet_suggestions=[{"name": "Protein breakfast", "calories": 380}, {"name": "Balanced lunch", "calories": 520}],
+                    diet_suggestions=[
+                        {"name": "Protein breakfast", "calories": 380, "protein": 25, "type": "High Protein", "time": "8:00 AM"},
+                        {"name": "Balanced lunch", "calories": 520, "protein": 30, "type": "Balanced", "time": "1:00 PM"},
+                        {"name": "Light dinner", "calories": 400, "protein": 20, "type": "Light", "time": "7:00 PM"},
+                    ],
                     routine_snapshot=["Morning walk", "Hydration", "Workout", "Meditation"],
                     summary="2 of 5 core goals completed today",
                 ))

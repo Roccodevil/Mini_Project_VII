@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2, Circle, Pill, Utensils, Sparkles,
@@ -146,9 +146,9 @@ export default function Dashboard() {
                   <p className="text-sm text-gray-500 mb-3">
                     You are not subscribed to any experts yet. Find an expert who can help you on your journey.
                   </p>
-                  <a href="/experts" className="btn-primary inline-flex !py-2 !px-4 text-sm">
+                  <Link to="/experts" className="btn-primary inline-flex !py-2 !px-4 text-sm">
                     Browse Experts
-                  </a>
+                  </Link>
                 </div>
               </motion.div>
             )}
@@ -201,7 +201,7 @@ export default function Dashboard() {
             <div className="card mb-4">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="font-semibold">My Experts</h2>
-                <a href="/experts" className="text-xs text-primary-400 hover:underline">Browse experts</a>
+                <Link to="/experts" className="text-xs text-primary-400 hover:underline">Browse experts</Link>
               </div>
               {consultations.filter((item) => ['paid', 'active'].includes(item.status)).map((consultation) => {
                 const expert = experts.find((item) => item.id === consultation.expertId);
