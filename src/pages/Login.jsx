@@ -22,6 +22,7 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   const [otpSent,  setOtpSent]  = useState(false);
   const [loading,  setLoading]  = useState(false);
+  const [admin,    setAdmin]    = useState(false);
   const [form, setForm] = useState({ email: 'achiever@healthai.com', password: 'Health1234', otp: '' });
   const [googleLoaded, setGoogleLoaded] = useState(false);
 
@@ -71,7 +72,7 @@ export default function Login() {
       const res = await api.post('/auth/login', { email: form.email, password: form.password, role });
       login(res.data.user, res.data.token, res.data.user.role);
       toast.success('Welcome back! 👋');
-      navigate(role === 'expert' ? '/expert-dashboard' : '/');
+      navigate(admin ? '/admin' : role === 'expert' ? '/expert-dashboard' : '/');
     } catch (error) {
       console.error(error);
       toast.error(error.response?.status === 401
@@ -133,7 +134,11 @@ export default function Login() {
             ].map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
-                onClick={() => { setRole(key); setForm((f) => ({ ...f, email: key === 'expert' ? 'expert@healthai.com' : 'achiever@healthai.com', password: key === 'expert' ? 'Expert1234' : 'Health1234' })); }}
+                onClick={() => { 
+                  setRole(key); 
+                  setAdmin(key === 'expert');
+                  setForm((f) => ({ ...f, email: key === 'expert' ? 'expert@healthai.com' : 'achiever@healthai.com', password: key === 'expert' ? 'Expert1234' : 'Health1234' })); 
+                }}
                 className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
                   role === key
                     ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-glow'
@@ -143,6 +148,26 @@ export default function Login() {
                 <Icon size={16} /> {label}
               </button>
             ))}
+          </div>
+
+          {/* Admin toggle */}
+          <div className="flex items-center gap-2 mb-6 p-1 glass rounded-lg">
+            <input
+              type="checkbox"
+              checked={admin}
+              onChange={() => {
+                setAdmin((a) => !a);
+                if (!admin) {
+                  setForm({ email: 'expert@healthai.com', password: 'Expert1234', otp: '' });
+                } else {
+                  setForm({ email: 'achiever@healthai.com', password: 'Health1234', otp: '' });
+                }
+              }}
+              className="rounded text-primary-400 focus:ring-primary-500"
+            />
+            <label className="text-sm text-gray-300 cursor-pointer flex items-center gap-1">
+              Admin Portal (expert login → /admin)
+            </label>
           </div>
 
           {/* Login mode toggle */}

@@ -13,7 +13,6 @@ import ExpertDashboard  from './pages/ExpertDashboard';
 import ChatConsultation from './pages/ChatConsultation';
 import ApiKeyDashboard  from './pages/ApiKeyDashboard';
 import AdminDashboard   from './pages/AdminDashboard';
-import AdminLogin       from './pages/AdminLogin';
 
 function ProtectedRoute() {
   const { isAuthenticated } = useAuthStore();
@@ -27,8 +26,8 @@ function AchieverRoute() {
 
 function ExpertRoute() {
   const { role, isAuthenticated } = useAuthStore();
-  if (!isAuthenticated) return <Navigate to="/admin/login" replace />;
-  return role === 'expert' ? <Outlet /> : <Navigate to="/admin/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return role === 'expert' ? <Outlet /> : <Navigate to="/login" replace />;
 }
 
 export default function App() {
@@ -36,9 +35,8 @@ export default function App() {
     <div className="min-h-screen bg-gradient-to-br from-dark-900 via-[#060e1f] to-dark-900 text-white">
       <Routes>
         {/* Public */}
-        <Route path="/login"      element={<Login />} />
-        <Route path="/register"   element={<Register />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/login"     element={<Login />} />
+        <Route path="/register"  element={<Register />} />
 
         {/* Protected */}
         <Route element={<ProtectedRoute />}>
